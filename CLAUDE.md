@@ -52,8 +52,8 @@ cargo run -p wilson-engine --example render_run -- <dir> /tmp/out 27000 225 1
 > **Fonte legal/pública dos originais:** o screensaver está preservado no Internet Archive
 > — <https://archive.org/details/johnny-castaway-screensaver> (`scrantic-run.zip` traz
 > `RESOURCE.MAP` + `RESOURCE.001` + `SCRANTIC.EXE`). Validado: o engine decodifica e roda
-> essa cópia também (≠ md5 da cópia antiga; 116 bmp/10 scr/41 ttm/10 ads; invariantes +
-> holidays OK). Documentado em `docs/INSTALL.md`.
+> essa cópia (116 bmp/10 scr/41 ttm/10 ads; invariantes + holidays OK). Documentado em
+> `docs/INSTALL.md`.
 > **Som dos originais:** os 23 efeitos ficam embutidos como WAVs **dentro do `SCRANTIC.EXE`**
 > (não em `RESOURCE.001`); `wilson_dgds::sounds_from_scrantic_exe` os extrai (mapeados por
 > tamanho do `data`, verificado byte-a-byte vs os `soundN.wav` do JCOS/jc_reborn). O app e o
@@ -107,6 +107,9 @@ cargo run -p wilson-engine --example render_run -- <dir> /tmp/out 27000 225 1
   na `main`. **Releases:** o push de tag `v*` é bloqueado neste ambiente (403) — guiar o
   usuário a dar o `git tag -a vX.Y.Z -m … && git push origin vX.Y.Z` (a tag tem que ser
   **criada** antes de empurrar) e depois **acompanhar o `release.yml`** e conferir os artefatos.
+  **Mergear o PR de release (com o bump de versão) ANTES de taguear**: a tag tem que apontar
+  pro commit já com o bump; tagueada antes, a release sai com a versão antiga e é preciso
+  apagar a release + a tag remota e recortar.
   Artefatos da release: `wilson.scr`/`.exe` (Windows), binários Linux/macOS, `.saver` (macOS), e
   o **`wilson-web.zip`** (bundle Web/WASM **traga-seus-dados** — sem dados, copyright-safe; o
   embutido NÃO entra na release). ⚠️ `release.yml` **e `pages.yml`** **não podem** conter
@@ -115,7 +118,9 @@ cargo run -p wilson-engine --example render_run -- <dir> /tmp/out 27000 225 1
   <https://antigerme.github.io/wilson-reborn/> a cada push na `main` (deploy só fora de PR; build
   roda no PR). **Setup único do usuário:** Settings → Pages → Source = **GitHub Actions** (o 1º
   deploy falha até ligar). Nada hospedado é copyright (sem `WILSON_EMBED_DATA`).
-- **Documentar tudo** aqui, no PROJECT-LOG e na knowledge-base para preservar memória.
+- **Documentar** decisões e regras aqui; o histórico e o estado recente no `CHANGELOG.md` e no
+  `docs/PROJECT-LOG.md` — cada fato em um só lugar, para as cópias não divergirem. (A tabela de
+  fases da knowledge-base `08` é o roadmap e hoje para na v0.2.0.)
 
 ## Status atual
 Ver [`docs/knowledge-base/08-decisoes-e-status.md`](docs/knowledge-base/08-decisoes-e-status.md)
@@ -144,7 +149,8 @@ flags de CLI — **tela cheia por padrão** (`--windowed`), escala fit/stretch/i
 + janela + validação real + som + persistência + config**. **Ciclo
 dia-noite**: `DayNight {Original 8h, Real24h}` no `story.rs` (opção `daynight`, padrão
 original), aplicado via `Director::with_daynight`. **Empacotamento**: `release.yml` gera
-`wilson.scr` (Windows) + binário Linux em tag `v*`/dispatch (artefatos + GitHub Release);
+`wilson.scr`/`.exe` (Windows), binários Linux/macOS + `.saver` e `wilson-web.zip`, mais o
+`SHA256SUMS.txt`, em tag `v*`/dispatch (artefatos + GitHub Release);
 instalação em `docs/INSTALL.md`. **Estatísticas** (`stats.rs`): sessões, tempo total e
 maior dia, persistidas em `stats.txt` e exibidas no `/c`. **Auditoria de paridade**
 (knowledge-base [09](docs/knowledge-base/09-paridade-e-easter-eggs.md)): com `--data` o
@@ -154,7 +160,7 @@ engine roda os scripts originais ⇒ **paridade total de conteúdo** (validada).
 o gag do cargueiro gigante; os demais no-ops batem com o `jc_reborn`.
 **Pivô 2026-06-15:** o **pack de arte recriada foi removido** (não atingiu a qualidade
 desejada); o app agora usa **100% os arquivos originais** — `assets.rs` ficou só com
-`load`/`find_data_dir` e `main.rs` exige `--data`/auto-detecção. **Build autossuficiente**
+`load`/`resolve_data_dir` e `main.rs` exige `--data`/auto-detecção. **Build autossuficiente**
 (feature `embed-data` + `build.rs` + `embedded.rs`): `WILSON_EMBED_DATA=<dir> cargo build
 --release --features embed-data` embute `RESOURCE.*` + `soundN.wav` no binário (lido só em
 tempo de compilação, **nunca** versionado; uso pessoal por causa do copyright) ⇒ roda sem
@@ -169,9 +175,7 @@ no-op/código-morto** (não são lacunas); a única lacuna real — o **intro** 
 opção `Introduction`) — foi **implementada** (`Show::enable_intro`, config `intro` padrão
 ligado, flag `--no-intro`). A **knowledge-base foi traduzida para inglês** (11 docs).
 **Release v0.2.0 (2026-06-18):** primeira release pública empacotada (tag `v*` → `release.yml`
-publica `wilson.scr`/`.exe` Windows + binários Linux/macOS + `.saver`). Processo: **bumpar a
-versão e mergear ANTES de taguear** (a v0.2.0 precisou de re-corte por ter sido tagueada antes
-do bump).
+publica `wilson.scr`/`.exe` Windows + binários Linux/macOS + `.saver`).
 **Melhorias pós-v0.2.0 (2026-06-18):** **QoL de tempo** (`--day N`, modo história `--story`),
 **transição opt-in** (`--transition dissolve`, o dissolve LFSR dormente do original),
 **Web/WASM** (crate `wilson-web`: engine no navegador — traga seus `RESOURCE.*` soltos **ou um
@@ -179,39 +183,17 @@ do bump).
 cheia ⛶** com fundo preto + **Wake Lock**, **opções na URL** espelhando o desktop
 [`?fullscreen/scale/filter/speed/day/dissolve/story/daynight/intro/mute/volume/seed`] com
 **`scale=fit`+`filter=linear` por padrão** como o desktop, e **salvar os dados no navegador**
-(IndexedDB, opt-in, com "Forget"); API `Options` + `Wilson.create/from_zip/embedded`; build
-**separado** via `crates/wilson-web/build-web.sh` — o `build-embedded.sh` é só desktop), e
+(IndexedDB, automático com auto-start, com 🗑 Forget); API `Options` + `Wilson.create/from_zip/embedded`; build
+**separado** via `crates/wilson-web/build-web.sh` (ou `scripts/build-embedded.sh --web`), e
 **pathfinding byte-fiel** (`calcpath` portado dos route streams ponderados do original via
 `docs/reverse-engineering/extract_calcpath.py` → `calcpath_data.rs`; corrigiu de quebra um bug
 de RNG com seeds pequenas).
-**Fix (2026-06-18):** o **intro passava rápido demais no desktop** — o loop winit avançava o
-engine em todo `RedrawRequested` (inclusive os espontâneos do SO), atropelando o `WaitUntil`;
-agora `pace::FramePacer` trava o avanço por deadline (teste de regressão fail-first). RE
-confirmou que o original **não tem timer de intro** (hard-cut, fica até a 1ª cena carregar).
-**Intro polish (2026-06-18):** duração do intro agora **3 s por padrão e configurável**
-(`DEFAULT_INTRO_TICKS=187`, `enable_intro(archive, ticks)`, `intro_ticks_from_secs`; desktop
-`--intro-secs 1–30`/config `intro_secs`, web `?intro_secs`). **Dissolve no intro = opt-in**: com
-`--transition dissolve`/`?dissolve` ligado, dissolve do `INTRO.SCR`→1ª cena (`Show::intro_boundary`).
-**Byte scan do binário inteiro provou** que o dissolve está morto (gate `[0x1ebf]`: 10 leituras, 0
-escritas) ⇒ o original **nunca** dissolve, nem no intro — padrão segue hard-cut fiel (KB10 §10.2).
-**Fix Windows .scr (2026-06-18):** testando no Windows 11 — (1) faltava
-`#![windows_subsystem = "windows"]` (o `.scr` abria janela de **console** preta); (2) **Configurar**
-(`/c`) só fazia `println!` ⇒ agora `configure()` abre o `config.txt` no editor; (3) o **preview**
-(`/p`) tocava som ⇒ `audio_muted` silencia o preview. Validado por cross-compile `windows-gnu`
-(confirmação final no Windows do usuário).
-**Fix preview (Windows, 2026-06-18):** o monitorzinho das Configurações **renderiza** (não fica
-preto), mas a janela filha estava fixa em 152×112 ⇒ faixas pretas à direita/embaixo no painel maior
-do Win11. Agora `apply_preview` consulta `GetClientRect(hwnd)` (FFI `user32`, sem dep nova) e
-**preenche o painel**. Cross-compile `windows-gnu` OK; runtime confirmado pelo usuário no Windows.
-**v0.3.1 (2026-06-19):** segunda leva pós-0.3.0 — **preview do Windows preenche o painel**
-(`GetClientRect`); **UX web zero-fricção** (auto-save+auto-start; **📁 removido ⇒ só 🗑 Forget**;
-picker sempre visível); **F11 do navegador = botão ⛶** (detecção via `(display-mode: fullscreen)`,
-teste de regressão no `e2e/run.mjs`); **GitHub Pages ao vivo**
-(<https://antigerme.github.io/wilson-reborn/>) + link nos docs; **CI 1×/PR**; e **doc de "abrir
-direto em tela cheia"** (`--kiosk`/`--start-fullscreen`, validado em Chrome *headed* sob Xvfb).
-**v0.3.2 (2026-06-26):** releases agora trazem **`SHA256SUMS.txt`** (job `checksums` no `release.yml`,
-cobre os 6 artefatos; validado na v0.3.2 — os hashes batem com os digests dos assets) + docs do
-**SmartScreen**/verificação; README com o `demo.gif` centralizado (screenshot removido).
+**Decisões de comportamento já assentadas (RE do binário original, KB10 §10.2):** o original dá
+**hard-cut** em toda transição, inclusive no intro, e **não tem timer de intro** (fica até a 1ª
+cena carregar); o dissolve existe só como código morto (gate `[0x1ebf]`: 10 leituras, 0 escritas)
+⇒ nosso padrão segue hard-cut e o dissolve é **opt-in** (`--transition dissolve`/`?dissolve`). O intro
+dura **3 s por padrão** (`--intro-secs 1–30`/config `intro_secs`/`?intro_secs`; `DEFAULT_INTRO_TICKS=187`).
+Histórico por versão e por correção: `CHANGELOG.md` e `docs/PROJECT-LOG.md` (mais recentes no topo).
 **Assinatura Windows (2026-07-01):** a aplicação ao **SignPath Foundation foi recusada por ora**
 (falta tração/reputação pública — estrelas/menções/artigos —, **não** qualidade; convite a reaplicar
 quando crescer). Decisão com o usuário: **caminho 1 — ficar sem assinatura** (o `SHA256SUMS.txt` + a

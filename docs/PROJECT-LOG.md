@@ -6,6 +6,24 @@ Log cronológico das decisões e entregas. Entradas mais recentes no topo.
 
 ---
 
+## 2026-12-05 — Auditoria do `CLAUDE.md` (prompt-audit): fatos obsoletos corrigidos, diário enxugado
+
+Auditoria do `CLAUDE.md` (o único arquivo de instrução do projeto) contra o repositório. Achou **4 fatos
+contraditos pelo próprio código**: `find_data_dir` (hoje `resolve_data_dir`); o `release.yml` "só
+Windows+Linux" (hoje também macOS/`.saver`, `wilson-web.zip` e o job `checksums`); a persistência web
+"opt-in" (hoje automática, com auto-start); e o `build-embedded.sh` "só desktop" (tem `--web`).
+- **Regra de release** (*mergear o PR de release com o bump ANTES de taguear*) estava só dentro da anedota
+  da v0.2.0 e foi **movida** para o bullet "Releases" — o erro se repetiu na v0.3.1 (re-corte).
+- **Diário "Status atual"** (entradas datadas de fix/release, já duplicadas aqui e no `CHANGELOG.md`)
+  removido do `CLAUDE.md`; as **decisões** que viviam nele (hard-cut sem timer de intro, dissolve
+  opt-in, intro de 3 s) ficaram numa linha condensada. Regra "Documentar tudo aqui" trocada por
+  "decisões e regras no `CLAUDE.md`; histórico e estado no `CHANGELOG`/`PROJECT-LOG`".
+- **KB `08`:** a tabela de fases repetia os mesmos desvios ("`release.yml`: Windows + Linux",
+  "save-in-browser opt-in"); as duas afirmações foram corrigidas. A tabela segue sendo o roadmap por
+  fases (para na v0.2.0); o estado por versão está no `CHANGELOG.md`.
+
+---
+
 ## 2026-07-01 — SignPath Foundation recusou a aplicação (por ora); decisão: seguir sem assinatura
 
 Aplicamos ao **SignPath Foundation** (assinatura de código gratuita pro Windows) em 2026-06-26.
