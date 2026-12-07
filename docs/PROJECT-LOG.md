@@ -18,8 +18,9 @@ Windows+Linux" (hoje também macOS/`.saver`, `wilson-web.zip` e o job `checksums
   removido do `CLAUDE.md`; as **decisões** que viviam nele (hard-cut sem timer de intro, dissolve
   opt-in, intro de 3 s) ficaram numa linha condensada. Regra "Documentar tudo aqui" trocada por
   "decisões e regras no `CLAUDE.md`; histórico e estado no `CHANGELOG`/`PROJECT-LOG`".
-- **Pendência (fora do escopo):** a tabela de fases da KB `08` para na v0.2.0 e repete os mesmos
-  desvios ("`release.yml`: Windows + Linux", "save-in-browser opt-in"). Atualizar quando for conveniente.
+- **KB `08`:** a tabela de fases repetia os mesmos desvios ("`release.yml`: Windows + Linux",
+  "save-in-browser opt-in"); as duas afirmações foram corrigidas. A tabela segue sendo o roadmap por
+  fases (para na v0.2.0); o estado por versão está no `CHANGELOG.md`.
 
 ---
 
